@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestión de préstamos</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <header class="topbar">
+        <nav class="nav">
+          <button
+            type="button"
+            class="nav-item nav-item--active"
+            data-route="agregar"
+          >
+            Agregar
+          </button>
+          <button
+            type="button"
+            class="nav-item"
+            data-route="buscar"
+          >
+            Buscar
+          </button>
+          <button
+            type="button"
+            class="nav-item nav-item--disabled"
+            data-route="estadistica"
+            disabled
+          >
+            Estadística
+          </button>
+        </nav>
+      </header>
+      <main class="contenido">
+        <div class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+        <div id="vista" class="vista" aria-live="polite"></div>
+      </main>
+    </div>
+    <script src="app.js" defer></script>
+  </body>
+</html>
