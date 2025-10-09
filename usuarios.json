@@ -1,0 +1,18 @@
+[
+    { "usuario": "sofi", "password": "sofi123", "rol": "Analista" },
+    { "usuario": "pan", "password": "pan1234", "rol": "Analista" },
+    { "usuario": "victor", "password": "vic2025", "rol": "Analista" },
+    { "usuario": "philip", "password": "philpass", "rol": "Analista" },
+    { "usuario": "maria", "password": "mariapwd", "rol": "Analista" },
+    { "usuario": "diego", "password": "diegodb", "rol": "Analista" },
+    { "usuario": "camila", "password": "cami321", "rol": "Analista" },
+    { "usuario": "lucas", "password": "lucasx", "rol": "Analista" },
+    { "usuario": "martin", "password": "martinpass", "rol": "Analista" },
+    { "usuario": "andrea", "password": "andrea22", "rol": "Analista" },
+    { "usuario": "valeria", "password": "vale25", "rol": "Analista" },
+    { "usuario": "ignacio", "password": "nacho", "rol": "Analista" },
+    { "usuario": "mateo", "password": "mateo99", "rol": "Analista" },
+    { "usuario": "renata", "password": "rena88", "rol": "Analista" },
+    { "usuario": "emma", "password": "emma2024", "rol": "Analista" },
+    { "usuario": "carla", "password": "carla", "rol": "Analista" }
+  ]  
