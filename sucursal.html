@@ -1,0 +1,152 @@
+<!-- Dashboard Sucursal -->
+<div class="dashboard">
+  <header>
+    <h1>Sucursal Central</h1>
+    <nav>
+      <button class="nav-active">Nuevo Préstamo</button>
+      <button>Préstamos Ingresados</button>
+      <button>Cerrar Sesión</button>
+    </nav>
+  </header>
+
+  <div class="content">
+    <h2>Ingresar Nueva Solicitud de Préstamo</h2>
+    
+    <!-- Formulario de datos personales -->
+    <div class="form-section">
+      <h3>Datos Personales del Cliente</h3>
+      <div class="form-grid">
+        <input type="text" placeholder="Nombre">
+        <input type="text" placeholder="Apellido">
+        <input type="date" placeholder="Fecha de Nacimiento">
+        <select>
+          <option>Estado Civil</option>
+          <option>Soltero</option>
+          <option>Casado</option>
+        </select>
+        <select>
+          <option>Sexo</option>
+          <option>M</option>
+          <option>F</option>
+        </select>
+        <input type="number" placeholder="Ingresos (Q)">
+        <input type="tel" placeholder="Teléfono">
+        <textarea placeholder="Dirección"></textarea>
+      </div>
+    </div>
+
+    <!-- Referencias Personales (2) -->
+    <div class="form-section">
+      <h3>Referencias Personales (2)</h3>
+      <div class="referencia">
+        <input type="text" placeholder="Nombre">
+        <input type="tel" placeholder="Teléfono">
+        <select>
+          <option>Tipo</option>
+          <option>Familiar</option>
+          <option>Amigo</option>
+        </select>
+      </div>
+      <div class="referencia">
+        <input type="text" placeholder="Nombre">
+        <input type="tel" placeholder="Teléfono">
+        <select>
+          <option>Tipo</option>
+          <option>Familiar</option>
+          <option>Amigo</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Referencias Laborales (2) -->
+    <div class="form-section">
+      <h3>Referencias Laborales (2)</h3>
+      <div class="referencia">
+        <input type="text" placeholder="Nombre">
+        <input type="tel" placeholder="Teléfono">
+        <select>
+          <option>Tipo</option>
+          <option>Jefe</option>
+          <option>Compañero</option>
+        </select>
+      </div>
+      <div class="referencia">
+        <input type="text" placeholder="Nombre">
+        <input type="tel" placeholder="Teléfono">
+        <select>
+          <option>Tipo</option>
+          <option>Jefe</option>
+          <option>Compañero</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Datos del Préstamo -->
+    <div class="form-section">
+      <h3>Datos del Préstamo</h3>
+      <input type="number" placeholder="Monto Solicitado (Q)">
+      <select>
+        <option>Cuotas Pactadas</option>
+        <option>1</option>
+        <option>3</option>
+        <option>6</option>
+        <option>12</option>
+      </select>
+    </div>
+
+    <button class="btn-primary">Registrar Solicitud</button>
+  </div>
+</div>
+
+
+
+<!-- Préstamos Ingresados -->
+<div class="dashboard">
+  <header>...</header>
+  
+  <div class="content">
+    <h2>Préstamos Registrados</h2>
+    <div class="search-bar">
+      <input type="text" placeholder="Buscar por nombre...">
+      <select>
+        <option>Todos los estados</option>
+        <option>Pendiente</option>
+        <option>Aprobado</option>
+        <option>Rechazado</option>
+      </select>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Cliente</th>
+            <th>Monto</th>
+            <th>Cuotas</th>
+            <th>Fecha</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="estado-pendiente">
+            <td>PEND-001</td>
+            <td>Juan Pérez</td>
+            <td>Q 1,500.00</td>
+            <td>6</td>
+            <td>07/10/2025</td>
+            <td>Pendiente</td>
+          </tr>
+          <tr class="estado-aprobado">
+            <td>MP-2025-089</td>
+            <td>María González</td>
+            <td>Q 800.00</td>
+            <td>3</td>
+            <td>05/10/2025</td>
+            <td>Aprobado</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,130 @@
+<!-- Consulta Pública de Préstamo -->
+<div class="public-container">
+  <header class="public-header">
+    <h1>Mi Préstamo S.A. - Consulta tu Préstamo</h1>
+  </header>
+
+  <div class="public-content">
+    <div class="consulta-form">
+      <h2>Ingresa tu Código de Préstamo</h2>
+      <input type="text" placeholder="Ej: MP-2025-078" id="codigo-prestamo">
+      <button class="btn-primary">Consultar Préstamo</button>
+    </div>
+
+    <!-- Estado del Préstamo (se muestra después de consultar) -->
+    <div class="prestamo-info-public">
+      <div class="status-badge status-aprobado">Préstamo Aprobado</div>
+      
+      <div class="info-grid">
+        <div class="info-item">
+          <label>Cliente:</label>
+          <span>Carlos Rodríguez</span>
+        </div>
+        <div class="info-item">
+          <label>Monto Total:</label>
+          <span>Q 1,500.00</span>
+        </div>
+        <div class="info-item">
+          <label>Cuotas:</label>
+          <span>6 de 6 pagadas</span>
+        </div>
+        <div class="info-item">
+          <label>Saldo Pendiente:</label>
+          <span class="saldo-cero">Q 0.00</span>
+        </div>
+      </div>
+
+      <div class="cuotas-section">
+        <h3>Detalle de Cuotas</h3>
+        <table class="cuotas-table">
+          <thead>
+            <tr>
+              <th># Cuota</th>
+              <th>Fecha Programada</th>
+              <th>Monto Total</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="cuota-pagada">
+              <td>1</td>
+              <td>05/09/2025</td>
+              <td>Q 285.50</td>
+              <td>✅ Pagada</td>
+              <td>-</td>
+            </tr>
+            <tr class="cuota-pagada">
+              <td>2</td>
+              <td>05/10/2025</td>
+              <td>Q 285.50</td>
+              <td>⏳ Pendiente Validación</td>
+              <td><button class="btn-small">Ver Detalle</button></td>
+            </tr>
+            <tr class="cuota-pendiente">
+              <td>3</td>
+              <td>05/11/2025</td>
+              <td>Q 285.50</td>
+              <td>📅 Pendiente</td>
+              <td><button class="btn-primary btn-small">Pagar</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+
+<!-- Registro de Comprobante -->
+<div class="public-container">
+  <header class="public-header">
+    <h1>Registrar Comprobante de Pago</h1>
+  </header>
+
+  <div class="public-content">
+    <div class="cuota-info">
+      <h2>Cuota #3 - Préstamo MP-2025-078</h2>
+      <div class="detalle-cuota">
+        <p><strong>Fecha Límite:</strong> 05/11/2025</p>
+        <p><strong>Monto a Pagar:</strong> Q 285.50</p>
+        <p><strong>Desglose:</strong> Capital Q 230.00 + Interés Q 45.50 + IVA Q 10.00</p>
+        <p class="mora-info"><strong>Mora:</strong> Q 0.00</p>
+      </div>
+    </div>
+
+    <form class="comprobante-form">
+      <div class="form-group">
+        <label>Monto Pagado:</label>
+        <input type="number" step="0.01" value="285.50">
+      </div>
+
+      <div class="form-group">
+        <label>Fecha de Pago:</label>
+        <input type="date" value="2025-11-05">
+      </div>
+
+      <div class="form-group">
+        <label>Código de Transacción:</label>
+        <input type="text" placeholder="Ej: TRX-789456">
+      </div>
+
+      <div class="form-group">
+        <label>Comprobante (PDF/Imagen):</label>
+        <div class="file-upload">
+          <input type="file" accept=".pdf,.jpg,.png">
+          <span>Seleccionar archivo</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Observaciones:</label>
+        <textarea placeholder="Información adicional sobre el pago..."></textarea>
+      </div>
+
+      <button type="submit" class="btn-primary">Registrar Comprobante</button>
+    </form>
+  </div>
+</div>
