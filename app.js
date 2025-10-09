@@ -1,5 +1,5 @@
 const STORAGE_KEY = "prestamos";
-const ROUTES = new Set(["agregar", "buscar"]);
+const ROUTES = new Set(["agregar", "buscar", "estadistica"]);
 
 let prestamos = [];
 let rutaActual = "agregar";
@@ -299,13 +299,77 @@ function renderAgregarView() {
   const botonExportar = document.getElementById("btnExportar");
 
   if (formPrestamo) {
-    formPrestamo.addEventListener("submit", handleSubmitAgregar);
+    formPrestamo.addEventListener("submit", (evento) => {
+      evento.preventDefault();
+
+      prestamos = getPrestamos();
+
+      const formPrestamo = evento.currentTarget;
+      if (!(formPrestamo instanceof HTMLFormElement)) return;
+
+      limpiarErrores(formPrestamo);
+
+      const inputNombre = formPrestamo.querySelector("#nombre");
+      const inputTelefono = formPrestamo.querySelector("#telefono");
+      const inputMonto = formPrestamo.querySelector("#monto");
+
+      if (!inputNombre || !inputTelefono || !inputMonto) {
+        showToast("Formulario incompleto.", "error");
+        return;
+      }
+
+      const nombre = inputNombre.value.trim();
+      const telefono = inputTelefono.value.trim();
+      const montoValor = parseFloat(inputMonto.value);
+      let esValido = true;
+
+      if (!nombre) {
+        mostrarError(inputNombre, "Ingresa un nombre válido.");
+        esValido = false;
+      }
+
+      if (!telefono) {
+        mostrarError(inputTelefono, "Ingresa un teléfono válido.");
+        esValido = false;
+      }
+
+      if (Number.isNaN(montoValor) || montoValor <= 0) {
+        mostrarError(inputMonto, "El monto debe ser mayor a 0.");
+        esValido = false;
+      }
+
+      if (!esValido) {
+        showToast("Revisa los campos marcados en rojo.", "error");
+        return;
+      }
+
+      const nuevoPrestamo = {
+        id: nextId(prestamos),
+        nombre,
+        telefono,
+        monto: Number(montoValor.toFixed(2)),
+        pagado: 0,
+        mora: 0,
+        estado: "no completado",
+      };
+
+      prestamos.push(nuevoPrestamo);
+      setPrestamos(prestamos);
+
+      renderTablaPrestamosAgregar(prestamos);
+
+      formPrestamo.reset();
+      inputNombre.focus();
+
+      showToast("Préstamo agregado correctamente.", "exito");
+    });
   }
 
   if (botonExportar) {
     botonExportar.addEventListener("click", exportarJSON);
   }
 
+  prestamos = getPrestamos();
   renderTablaPrestamosAgregar(prestamos);
 }
 
@@ -686,6 +750,7 @@ function obtenerRutaDesdeHash() {
 
 function navigate(route, opciones = {}) {
   const destino = ROUTES.has(route) ? route : "agregar";
+
   if (!opciones.skipHash) {
     const hashActual = window.location.hash.replace("#", "");
     if (hashActual !== destino) {
@@ -697,10 +762,14 @@ function navigate(route, opciones = {}) {
     return;
   }
 
+  rutaActual = destino;
+
   if (destino === "agregar") {
     renderAgregarView();
   } else if (destino === "buscar") {
     renderBuscarView();
+  } else if (destino === "estadistica") {
+    renderEstadisticaView(); 
   }
 }
 
@@ -724,26 +793,170 @@ function inicializarDatos() {
   const datos = getPrestamos();
   prestamos = datos.map((item, index) => normalizePrestamo(item, index));
   setPrestamos(prestamos);
+
+  // 👇 Solo para demo: agrega uno con mora si no existe ninguno
+  if (!prestamos.some(p => p.mora > 0)) {
+    prestamos.push({
+      id: nextId(prestamos),
+      nombre: "Carlos Mora",
+      telefono: "5555-1234",
+      monto: 2000,
+      pagado: 1500,
+      mora: 120,
+      estado: "no completado"
+    });
+    setPrestamos(prestamos);
+  }
+}
+
+function renderEstadisticaView() {
+  rutaActual = "estadistica";
+  setActiveRoute("estadistica");
+
+  const vista = document.getElementById("vista");
+  if (!vista) return;
+
+  const prestamos = getPrestamos();
+
+  if (!prestamos.length) {
+    vista.innerHTML = `
+      <section class="panel">
+        <h1 class="panel__titulo">Estadísticas</h1>
+        <p style="text-align:center; color:#777;">No hay préstamos registrados todavía.</p>
+      </section>`;
+    return;
+  }
+
+  const totalPrestamos = prestamos.length;
+  const totalMonto = prestamos.reduce((s, p) => s + (p.monto || 0), 0);
+  const totalPagado = prestamos.reduce((s, p) => s + (p.pagado || 0), 0);
+  const faltante = prestamos.reduce((s, p) => s + (p.monto - p.pagado), 0);
+  const conMora = prestamos.filter(p => p.mora > 0).length;
+  const alDia = totalPrestamos - conMora;
+
+  const porcentajeMora = ((conMora / totalPrestamos) * 100).toFixed(1);
+  const porcentajeAlDia = ((alDia / totalPrestamos) * 100).toFixed(1);
+
+  vista.innerHTML = `
+    <section class="panel">
+      <h1 class="panel__titulo">Estadística</h1>
+      <div class="estadistica-resumen">
+        <h2 class="estad-total">${formatMoney(faltante)}</h2>
+        <p><strong>Total faltante</strong></p>
+        <p><span style="color:#e74c3c;">Con mora:</span> ${conMora}</p>
+        <p><span style="color:#27ae60;">Al día:</span> ${alDia}</p>
+      </div>
+
+      <div class="estadistica-contenido">
+        <div class="estadistica-detalles">
+          <div class="estad-card">
+            <h3>Préstamos con faltante = 0</h3>
+            <p>${prestamos.filter(p => calcFaltante(p) === 0).length}</p>
+          </div>
+          <div class="estad-card">
+            <h3>Préstamos con faltante > 0</h3>
+            <p>${prestamos.filter(p => calcFaltante(p) > 0).length}</p>
+          </div>
+        </div>
+
+        <div class="grafico-container">
+          <canvas id="graficoMora" width="250" height="250"></canvas>
+          <p>Verde: ${porcentajeAlDia}% — Rojo: ${porcentajeMora}%</p>
+        </div>
+      </div>
+
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Color</th>
+            <th>Descripción</th>
+            <th>Conteo</th>
+            <th>Porcentaje</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>🟢</td>
+            <td>Al día (sin mora)</td>
+            <td>${alDia}</td>
+            <td>${porcentajeAlDia}%</td>
+          </tr>
+          <tr>
+            <td>🔴</td>
+            <td>Con mora</td>
+            <td>${conMora}</td>
+            <td>${porcentajeMora}%</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  `;
+
+  // 🎨 Generar gráfico circular con Canvas API (sin dependencias)
+  const canvas = document.getElementById("graficoMora");
+  if (canvas) {
+    const ctx = canvas.getContext("2d");
+    const total = alDia + conMora;
+    const alDiaAng = (alDia / total) * 2 * Math.PI;
+    const conMoraAng = (conMora / total) * 2 * Math.PI;
+
+    // Verde (al día)
+    ctx.beginPath();
+    ctx.moveTo(125, 125);
+    ctx.arc(125, 125, 100, 0, alDiaAng);
+    ctx.closePath();
+    ctx.fillStyle = "#27ae60";
+    ctx.fill();
+
+    // Rojo (mora)
+    ctx.beginPath();
+    ctx.moveTo(125, 125);
+    ctx.arc(125, 125, 100, alDiaAng, alDiaAng + conMoraAng);
+    ctx.closePath();
+    ctx.fillStyle = "#e74c3c";
+    ctx.fill();
+  }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
   inicializarDatos();
   configurarNavegacion();
+
   const rutaInicial = obtenerRutaDesdeHash();
   rutaActual = rutaInicial;
   navigate(rutaInicial, { skipHash: true });
-const userInfo = document.getElementById("userInfo");
-const userActivo = JSON.parse(localStorage.getItem("usuarioActivo"));
-const logoutBtn = document.getElementById("logoutBtn");
 
-if (userActivo && userInfo) {
-  userInfo.querySelector("#userRole").innerHTML = `👋 Bienvenid@ <strong>${userActivo.usuario}</strong> (${userActivo.rol})`;
-}
+  const userInfo = document.getElementById("userInfo");
+  const userActivo = JSON.parse(localStorage.getItem("usuarioActivo"));
+  const logoutBtn = document.getElementById("logoutBtn");
+  const badge = document.getElementById("analistaBadge");
+  const btnEstadistica = document.getElementById("btnEstadistica");
 
-if (logoutBtn) {
-  logoutBtn.addEventListener("click", () => {
-    localStorage.removeItem("usuarioActivo");
-    window.location.href = "login.html";
-  });
-}
+  if (userActivo && userInfo) {
+    userInfo.querySelector("#userRole").innerHTML = 
+      `👋 Bienvenid@, <strong>${userActivo.usuario}</strong> (${userActivo.rol})`;
+
+    if (userActivo.rol && userActivo.rol.toLowerCase() === "analista") {
+      if (badge) {
+        badge.textContent = "📊 Modo Analista — Acceso a estadísticas habilitado";
+      }
+      if (btnEstadistica) {
+        btnEstadistica.disabled = false;
+        btnEstadistica.classList.remove("nav-item--disabled");
+      }
+    } else {
+      if (badge) badge.textContent = "";
+      if (btnEstadistica) {
+        btnEstadistica.disabled = true;
+        btnEstadistica.classList.add("nav-item--disabled");
+      }
+    }
+  }
+
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", () => {
+      localStorage.removeItem("usuarioActivo");
+      window.location.href = "login.html";
+    });
+  }
 });
