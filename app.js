@@ -1,5 +1,27 @@
 const STORAGE_KEY = "prestamos";
+const STORAGE_ANALISTA = "analista_activo";
 const ROUTES = new Set(["agregar", "buscar", "estadistica"]);
+
+const ANALISTAS = [
+  {
+    id: "an-01",
+    nombre: "Camila Duarte",
+    usuario: "camila",
+    password: "camila123",
+  },
+  {
+    id: "an-02",
+    nombre: "Marcos Herrera",
+    usuario: "marcos",
+    password: "marcos123",
+  },
+  {
+    id: "an-03",
+    nombre: "Lucia Sandoval",
+    usuario: "lucia",
+    password: "lucia123",
+  },
+];
 
 let prestamos = [];
 let rutaActual = "agregar";
@@ -8,6 +30,7 @@ let resultadosBusqueda = [];
 let prestamoSeleccionadoId = null;
 let toastTimeoutId;
 let pieResizeHandler = null;
+let analistaActivo = null;
 
 function getPrestamos() {
   try {
@@ -63,6 +86,64 @@ function ensureDemoPrestamo() {
 
   prestamos.push(demo);
   setPrestamos(prestamos);
+}
+
+function guardarAnalistaActivo(analista) {
+  if (analista) {
+    localStorage.setItem(
+      STORAGE_ANALISTA,
+      JSON.stringify({ usuario: analista.usuario })
+    );
+  } else {
+    localStorage.removeItem(STORAGE_ANALISTA);
+  }
+}
+
+function actualizarUIAnalista() {
+  const badge = document.getElementById("analistaBadge");
+  if (badge) {
+    if (analistaActivo) {
+      badge.textContent = `Analista: ${analistaActivo.nombre}`;
+      badge.classList.add("analista-badge--visible");
+    } else {
+      badge.textContent = "";
+      badge.classList.remove("analista-badge--visible");
+    }
+  }
+
+  document.querySelectorAll(".nav-item").forEach((boton) => {
+    const route = boton.dataset.route;
+    if (!ROUTES.has(route)) {
+      return;
+    }
+    if (analistaActivo) {
+      boton.disabled = false;
+      boton.classList.remove("nav-item--disabled");
+    } else {
+      boton.disabled = true;
+      boton.classList.add("nav-item--disabled");
+    }
+  });
+}
+
+function restaurarAnalista() {
+  try {
+    const almacenado = localStorage.getItem(STORAGE_ANALISTA);
+    if (!almacenado) {
+      analistaActivo = null;
+      actualizarUIAnalista();
+      return;
+    }
+    const datos = JSON.parse(almacenado);
+    const analista = ANALISTAS.find(
+      (item) => item.usuario === datos.usuario
+    );
+    analistaActivo = analista || null;
+  } catch (error) {
+    console.error("No se pudo restaurar la sesion del analista", error);
+    analistaActivo = null;
+  }
+  actualizarUIAnalista();
 }
 
 function nextId(lista) {
@@ -278,6 +359,7 @@ function renderAgregarView() {
   rutaActual = "agregar";
   setActiveRoute("agregar");
   clearPieResizeHandler();
+  actualizarUIAnalista();
 
   const vista = document.getElementById("vista");
   if (!vista) {
@@ -349,6 +431,95 @@ function renderAgregarView() {
   }
 
   renderTablaPrestamosAgregar(prestamos);
+}
+
+function renderLoginView() {
+  rutaActual = "login";
+  clearPieResizeHandler();
+  setActiveRoute(null);
+  const vista = document.getElementById("vista");
+  if (!vista) {
+    return;
+  }
+
+  if (window.location.hash) {
+    window.location.hash = "";
+  }
+
+  vista.innerHTML = `
+    <section class="login-card">
+      <h1 class="login-card__titulo">Acceso para analistas</h1>
+      <p class="login-card__descripcion">
+        Ingresa tus credenciales para gestionar los prestamos.
+      </p>
+      <form id="formLogin" class="login-form" novalidate>
+        <div class="login-form__campo">
+          <label for="usuario">Usuario</label>
+          <input id="usuario" name="usuario" type="text" autocomplete="username" required />
+        </div>
+        <div class="login-form__campo">
+          <label for="password">Contrasena</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required />
+        </div>
+        <div class="login-form__acciones">
+          <button type="submit" class="btn btn--principal">Ingresar</button>
+          <small class="login-card__descripcion">
+            Analistas registrados: ${ANALISTAS.map((a) => `${a.usuario}/${a.password}`).join(", ")}
+          </small>
+        </div>
+      </form>
+    </section>
+  `;
+
+  const formLogin = document.getElementById("formLogin");
+  if (formLogin) {
+    formLogin.addEventListener("submit", handleLoginSubmit);
+  }
+  const usuarioInput = document.getElementById("usuario");
+  if (usuarioInput instanceof HTMLInputElement) {
+    usuarioInput.focus();
+  }
+  actualizarUIAnalista();
+}
+
+function handleLoginSubmit(evento) {
+  evento.preventDefault();
+  const form = evento.currentTarget;
+  if (!(form instanceof HTMLFormElement)) {
+    return;
+  }
+
+  const usuarioInput = form.querySelector("#usuario");
+  const passwordInput = form.querySelector("#password");
+  if (!usuarioInput || !passwordInput) {
+    return;
+  }
+
+  const usuario = usuarioInput.value.trim().toLowerCase();
+  const password = passwordInput.value.trim();
+
+  if (!usuario || !password) {
+    showToast("Ingresa usuario y contrasena.", "error");
+    return;
+  }
+
+  const analista = ANALISTAS.find(
+    (item) => item.usuario.toLowerCase() === usuario && item.password === password
+  );
+
+  if (!analista) {
+    showToast("Credenciales incorrectas.", "error");
+    return;
+  }
+
+  analistaActivo = analista;
+  guardarAnalistaActivo(analistaActivo);
+  actualizarUIAnalista();
+  showToast(`Bienvenido, ${analistaActivo.nombre}.`, "exito");
+
+  const rutaPreferida = obtenerRutaDesdeHash();
+  const destino = ROUTES.has(rutaPreferida) ? rutaPreferida : "agregar";
+  navigate(destino);
 }
 
 function handleSubmitAgregar(evento) {
@@ -431,6 +602,7 @@ function renderBuscarView() {
   rutaActual = "buscar";
   setActiveRoute("buscar");
   clearPieResizeHandler();
+  actualizarUIAnalista();
 
   const vista = document.getElementById("vista");
   if (!vista) {
@@ -824,6 +996,7 @@ function renderEstadisticaView() {
   rutaActual = "estadistica";
   setActiveRoute("estadistica");
   clearPieResizeHandler();
+  actualizarUIAnalista();
 
   const vista = document.getElementById("vista");
   if (!vista) {
@@ -933,6 +1106,10 @@ function obtenerRutaDesdeHash() {
 
 function navigate(route, opciones = {}) {
   const destino = ROUTES.has(route) ? route : "agregar";
+  if (!analistaActivo) {
+    renderLoginView();
+    return;
+  }
   if (!opciones.skipHash) {
     const hashActual = window.location.hash.replace("#", "");
     if (hashActual !== destino) {
@@ -979,6 +1156,13 @@ function inicializarDatos() {
 document.addEventListener("DOMContentLoaded", () => {
   inicializarDatos();
   configurarNavegacion();
+  restaurarAnalista();
+
+  if (!analistaActivo) {
+    renderLoginView();
+    return;
+  }
+
   const rutaInicial = obtenerRutaDesdeHash();
   rutaActual = rutaInicial;
   navigate(rutaInicial, { skipHash: true });

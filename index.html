@@ -9,29 +9,34 @@
   <body>
     <div class="layout">
       <header class="topbar">
-        <nav class="nav">
-          <button
-            type="button"
-            class="nav-item nav-item--active"
-            data-route="agregar"
-          >
-            Agregar
-          </button>
-          <button
-            type="button"
-            class="nav-item"
-            data-route="buscar"
-          >
-            Buscar
-          </button>
-          <button
-            type="button"
-            class="nav-item"
-            data-route="estadistica"
-          >
-            Estadistica
-          </button>
-        </nav>
+        <div class="topbar__content">
+          <nav class="nav">
+            <button
+              class="nav-item nav-item--active nav-item--disabled"
+              data-route="agregar"
+              disabled
+            >
+              Agregar
+            </button>
+            <button
+              type="button"
+              class="nav-item nav-item--disabled"
+              data-route="buscar"
+              disabled
+            >
+              Buscar
+            </button>
+            <button
+              type="button"
+              class="nav-item nav-item--disabled"
+              data-route="estadistica"
+              disabled
+            >
+              Estadistica
+            </button>
+          </nav>
+          <div class="analista-badge" id="analistaBadge" aria-live="polite"></div>
+        </div>
       </header>
       <main class="contenido">
         <div class="toast" role="status" aria-live="polite" aria-atomic="true"></div>

@@ -53,6 +53,14 @@ body {
   padding: 0 2rem;
 }
 
+.topbar__content {
+  width: min(100%, 1200px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
 .nav {
   display: flex;
   align-items: center;
@@ -87,6 +95,17 @@ body {
   opacity: 0.5;
   cursor: not-allowed;
   pointer-events: none;
+}
+
+.analista-badge {
+  min-width: 160px;
+  text-align: right;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.analista-badge--visible {
+  color: var(--accent);
 }
 
 .contenido {
@@ -146,6 +165,69 @@ body {
   display: flex;
   flex-direction: column;
   gap: 2rem;
+}
+
+.login-card {
+  width: min(100%, 420px);
+  background-color: var(--paper);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 2.5rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  text-align: center;
+}
+
+.login-card__titulo {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.login-card__descripcion {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  text-align: left;
+}
+
+.login-form__campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.login-form__campo label {
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.login-form__campo input {
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background-color: #fbfcfd;
+  font-size: 1rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.login-form__campo input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+}
+
+.login-form__acciones {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
 .card__titulo {
@@ -632,12 +714,23 @@ body {
     padding: 0 1rem;
   }
 
+  .topbar__content {
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+
   .nav {
     gap: 1rem;
   }
 
   .nav-item {
     padding: 0.65rem 1.2rem;
+  }
+
+  .analista-badge {
+    min-width: auto;
+    text-align: center;
   }
 
   .contenido {
