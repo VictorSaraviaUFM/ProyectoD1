@@ -101,6 +101,7 @@ function guardarAnalistaActivo(analista) {
 
 function actualizarUIAnalista() {
   const badge = document.getElementById("analistaBadge");
+  const btnLogout = document.getElementById("btnLogout");
   if (badge) {
     if (analistaActivo) {
       badge.textContent = `Analista: ${analistaActivo.nombre}`;
@@ -108,6 +109,14 @@ function actualizarUIAnalista() {
     } else {
       badge.textContent = "";
       badge.classList.remove("analista-badge--visible");
+    }
+  }
+
+  if (btnLogout) {
+    if (analistaActivo) {
+      btnLogout.disabled = false;
+    } else {
+      btnLogout.disabled = true;
     }
   }
 
@@ -520,6 +529,18 @@ function handleLoginSubmit(evento) {
   const rutaPreferida = obtenerRutaDesdeHash();
   const destino = ROUTES.has(rutaPreferida) ? rutaPreferida : "agregar";
   navigate(destino);
+}
+
+function cerrarSesion() {
+  if (!analistaActivo) {
+    return;
+  }
+  const nombre = analistaActivo.nombre;
+  analistaActivo = null;
+  guardarAnalistaActivo(null);
+  actualizarUIAnalista();
+  showToast(`Sesion cerrada para ${nombre}.`, "info");
+  renderLoginView();
 }
 
 function handleSubmitAgregar(evento) {
@@ -1156,6 +1177,10 @@ function inicializarDatos() {
 document.addEventListener("DOMContentLoaded", () => {
   inicializarDatos();
   configurarNavegacion();
+  const btnLogout = document.getElementById("btnLogout");
+  if (btnLogout) {
+    btnLogout.addEventListener("click", cerrarSesion);
+  }
   restaurarAnalista();
 
   if (!analistaActivo) {
