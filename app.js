@@ -732,9 +732,18 @@ document.addEventListener("DOMContentLoaded", () => {
   const rutaInicial = obtenerRutaDesdeHash();
   rutaActual = rutaInicial;
   navigate(rutaInicial, { skipHash: true });
-  const userInfo = document.getElementById("userInfo");
+const userInfo = document.getElementById("userInfo");
 const userActivo = JSON.parse(localStorage.getItem("usuarioActivo"));
+const logoutBtn = document.getElementById("logoutBtn");
+
 if (userActivo && userInfo) {
-  userInfo.innerHTML = `👋 Bienvenid@, <strong>${userActivo.usuario}</strong> (${userActivo.rol})`;
+  userInfo.querySelector("#userRole").innerHTML = `👋 Bienvenid@ <strong>${userActivo.usuario}</strong> (${userActivo.rol})`;
+}
+
+if (logoutBtn) {
+  logoutBtn.addEventListener("click", () => {
+    localStorage.removeItem("usuarioActivo");
+    window.location.href = "login.html";
+  });
 }
 });
