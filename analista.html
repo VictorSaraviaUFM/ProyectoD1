@@ -76,58 +76,73 @@
 </div>
 
 
-<!-- Validación de Pagos -->
+
+<!-- Módulo de Cobranza -->
 <div class="dashboard">
   <header>
-    <h1>Analista - Validación de Pagos</h1>
+    <h1>Analista - Gestión de Cobranza</h1>
     <nav>
       <button>Préstamos Pendientes</button>
-      <button class="nav-active">Validar Pagos</button>
-      <button>Cobranza</button>
+      <button>Validar Pagos</button>
+      <button class="nav-active">Cobranza</button>
+      <button>Reportes</button>
       <button>Cerrar Sesión</button>
     </nav>
   </header>
 
   <div class="content">
-    <h2>Comprobantes de Pago Pendientes</h2>
+    <h2>Préstamos con Atraso en Pagos</h2>
     
-    <div class="pago-pendiente">
-      <div class="pago-header">
-        <span><strong>Préstamo:</strong> MP-2025-078</span>
-        <span><strong>Cliente:</strong> Carlos Rodríguez</span>
-        <span><strong>Fecha Envío:</strong> 07/10/2025</span>
-      </div>
-      
-      <div class="pago-content">
-        <div class="pago-info">
-          <p><strong>Cuota:</strong> 2 de 6</p>
-          <p><strong>Monto Programado:</strong> Q 285.50</p>
-          <p><strong>Monto Pagado:</strong> Q 285.50</p>
-          <p><strong>Código Transacción:</strong> TRX-789123</p>
+    <div class="filtros-cobranza">
+      <select id="filtro-dias">
+        <option value="">Todos los atrasos</option>
+        <option value="1">1-29 días de atraso</option>
+        <option value="30">30-59 días de atraso</option>
+        <option value="60">60-89 días de atraso</option>
+        <option value="90">90+ días de atraso</option>
+      </select>
+      <button class="btn-secondary">Aplicar Filtros</button>
+    </div>
+
+    <div class="prestamos-morosos">
+      <div class="moroso-card moroso-30d">
+        <div class="moroso-header">
+          <h3>MP-2025-045 - María González</h3>
+          <span class="dias-atraso">35 días de atraso</span>
+        </div>
+        
+        <div class="moroso-info">
+          <p><strong>Teléfono:</strong> 5555-5678</p>
+          <p><strong>Último Pago:</strong> 01/09/2025</p>
+          <p><strong>Cuota Atrasada:</strong> #4 de 6</p>
+          <p><strong>Monto en Mora:</strong> Q 310.75</p>
         </div>
 
-        <div class="comprobante-section">
-          <h4>Comprobante Cargado</h4>
-          <div class="comprobante-preview">
-            <div class="comprobante-placeholder">
-              📄 comprobante_pago_078.pdf
+        <div class="acciones-cobranza">
+          <h4>Acciones de Cobranza</h4>
+          <div class="historial-acciones">
+            <div class="accion">
+              <span>05/10/2025</span>
+              <span>Llamada recordatorio</span>
+              <span>No contesta</span>
             </div>
-            <button class="btn-secondary">Ver Comprobante</button>
+            <div class="accion">
+              <span>10/10/2025</span>
+              <span>Llamada recordatorio</span>
+              <span>Prometió pagar</span>
+            </div>
           </div>
-        </div>
 
-        <div class="observaciones">
-          <label>Observaciones del Cliente:</label>
-          <textarea readonly>Pago realizado mediante transferencia bancaria</textarea>
-        </div>
-
-        <div class="decision-pago">
-          <label>Observaciones del Analista:</label>
-          <textarea placeholder="Ingrese observaciones si el pago es rechazado..."></textarea>
-          
-          <div class="decision-buttons">
-            <button class="btn-aprobar">Aprobar Pago</button>
-            <button class="btn-rechazar">Rechazar Pago</button>
+          <div class="nueva-accion">
+            <select>
+              <option>Seleccionar acción</option>
+              <option>Llamada recordatorio</option>
+              <option>Contactar referencias</option>
+              <option>Notificación escrita</option>
+              <option>Marcar como incobrable</option>
+            </select>
+            <textarea placeholder="Observaciones..."></textarea>
+            <button class="btn-primary">Registrar Acción</button>
           </div>
         </div>
       </div>

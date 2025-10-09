@@ -1,0 +1,104 @@
+<!-- Módulo de Reportes -->
+<div class="dashboard">
+  <header>
+    <h1>Administración - Reportes</h1>
+    <nav>
+      <button>Dashboard</button>
+      <button class="nav-active">Reportes</button>
+      <button>Cerrar Sesión</button>
+    </nav>
+  </header>
+
+  <div class="content">
+    <h2>Reportes del Sistema</h2>
+    
+    <div class="reportes-grid">
+      <!-- Tarjeta 1: Resumen General -->
+      <div class="reporte-card">
+        <h3>📈 Resumen General de Préstamos</h3>
+        <p>Listado completo de todos los préstamos con detalles de clientes y pagos</p>
+        <div class="filtros-reporte">
+          <select>
+            <option>Todos los estados</option>
+            <option>Activos</option>
+            <option>Completados</option>
+            <option>Rechazados</option>
+          </select>
+          <button class="btn-primary">Generar Reporte</button>
+        </div>
+      </div>
+
+      <!-- Tarjeta 2: Préstamos Rechazados -->
+      <div class="reporte-card">
+        <h3>❌ Préstamos Rechazados</h3>
+        <p>Detalle de préstamos no aprobados con razones de rechazo</p>
+        <button class="btn-primary">Generar Reporte</button>
+      </div>
+
+      <!-- Tarjeta 3: Préstamos Morosos -->
+      <div class="reporte-card">
+        <h3>⚠️ Préstamos Morosos</h3>
+        <p>Filtrado por días de atraso (1, 30, 60, 90 días)</p>
+        <select>
+          <option>Todos los morosos</option>
+          <option>1-29 días</option>
+          <option>30-59 días</option>
+          <option>60-89 días</option>
+          <option>90+ días</option>
+        </select>
+        <button class="btn-primary">Generar Reporte</button>
+      </div>
+
+      <!-- Tarjeta 4: Resumen Financiero -->
+      <div class="reporte-card">
+        <h3>💰 Resumen Financiero</h3>
+        <p>Totales por período (semana, mes, año)</p>
+        <div class="filtros-tiempo">
+          <select>
+            <option>Semanal</option>
+            <option>Mensual</option>
+            <option>Anual</option>
+          </select>
+          <input type="date">
+          <button class="btn-primary">Generar Reporte</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vista previa de reporte -->
+    <div class="reporte-preview">
+      <h3>Vista Previa del Reporte</h3>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Cliente</th>
+              <th>Monto</th>
+              <th>Cuotas</th>
+              <th>Pagado</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Juan Pérez</td>
+              <td>Q 1,500.00</td>
+              <td>6/6</td>
+              <td>Q 1,773.00</td>
+              <td>Completado</td>
+            </tr>
+            <tr>
+              <td>María González</td>
+              <td>Q 800.00</td>
+              <td>2/3</td>
+              <td>Q 571.00</td>
+              <td>En mora</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <button class="btn-secondary">Exportar a Excel</button>
+      <button class="btn-secondary">Descargar PDF</button>
+    </div>
+  </div>
+</div>

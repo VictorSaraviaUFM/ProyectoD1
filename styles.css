@@ -1,0 +1,89 @@
+/* Estilos básicos para el mockup */
+.dashboard, .public-container {
+  font-family: Arial, sans-serif;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+header {
+  background: #2c3e50;
+  color: white;
+  padding: 1rem;
+  border-radius: 8px;
+  margin-bottom: 2rem;
+}
+
+nav button {
+  background: none;
+  border: 1px solid white;
+  color: white;
+  padding: 8px 16px;
+  margin: 0 5px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.nav-active {
+  background: white;
+  color: #2c3e50;
+}
+
+.form-section {
+  border: 1px solid #ddd;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  border-radius: 8px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.btn-primary {
+  background: #3498db;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.btn-aprobar { background: #27ae60; }
+.btn-rechazar { background: #e74c3c; }
+.btn-secondary { background: #95a5a6; }
+
+.estado-pendiente { background: #fff3cd; }
+.estado-aprobado { background: #d1ecf1; }
+.estado-rechazado { background: #f8d7da; }
+
+.table-container {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+.status-badge {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.status-aprobado { background: #d4edda; color: #155724; }
+.status-pendiente { background: #fff3cd; color: #856404; }
+.status-completado { background: #d1ecf1; color: #0c5460; }
+
+.moroso-30d { border-left: 4px solid #f39c12; }
+.moroso-60d { border-left: 4px solid #e74c3c; }
+.moroso-90d { border-left: 4px solid #c0392b; }
