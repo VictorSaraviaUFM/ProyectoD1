@@ -1,5 +1,5 @@
 const STORAGE_KEY = "prestamos";
-const ROUTES = new Set(["agregar", "buscar"]);
+const ROUTES = new Set(["agregar", "buscar", "estadistica"]);
 
 let prestamos = [];
 let rutaActual = "agregar";
@@ -7,6 +7,7 @@ let terminoBusqueda = "";
 let resultadosBusqueda = [];
 let prestamoSeleccionadoId = null;
 let toastTimeoutId;
+let pieResizeHandler = null;
 
 function getPrestamos() {
   try {
@@ -17,8 +18,8 @@ function getPrestamos() {
     const parsed = JSON.parse(datos);
     return Array.isArray(parsed) ? parsed : [];
   } catch (error) {
-    console.error("No se pudo leer la información de localStorage", error);
-    showToast("No se pudo leer la información guardada.", "error");
+    console.error("No se pudo leer la informacion de localStorage", error);
+    showToast("No se pudo leer la informacion guardada.", "error");
     return [];
   }
 }
@@ -27,9 +28,41 @@ function setPrestamos(lista) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
   } catch (error) {
-    console.error("No se pudo guardar la información en localStorage", error);
-    showToast("No se pudo guardar la información.", "error");
+    console.error("No se pudo guardar la informacion en localStorage", error);
+    showToast("No se pudo guardar la informacion.", "error");
   }
+}
+
+function clearPieResizeHandler() {
+  if (pieResizeHandler) {
+    window.removeEventListener("resize", pieResizeHandler);
+    pieResizeHandler = null;
+  }
+}
+
+function ensureDemoPrestamo() {
+  const existeDemo = prestamos.some(
+    (item) => item.nombre === "Cliente demo" && Number(item.mora) === 10
+  );
+  if (existeDemo) {
+    return;
+  }
+
+  const demo = normalizePrestamo(
+    {
+      id: nextId(prestamos),
+      nombre: "Cliente demo",
+      telefono: "5555-1010",
+      monto: 5000,
+      pagado: 0,
+      mora: 10,
+      estado: "no completado",
+    },
+    prestamos.length
+  );
+
+  prestamos.push(demo);
+  setPrestamos(prestamos);
 }
 
 function nextId(lista) {
@@ -56,6 +89,14 @@ function formatMoney(valor) {
   } catch (_error) {
     return `Q ${numero.toFixed(2)}`;
   }
+}
+
+function percent(valor) {
+  const numero = Number(valor);
+  if (Number.isNaN(numero)) {
+    return "0.0%";
+  }
+  return `${numero.toFixed(1)}%`;
 }
 
 function calcFaltante(prestamo) {
@@ -168,7 +209,7 @@ function mostrarError(campo, mensaje) {
 
 function exportarJSON() {
   if (!prestamos.length) {
-    showToast("No hay información para exportar.", "error");
+    showToast("No hay informacion para exportar.", "error");
     return;
   }
 
@@ -194,7 +235,7 @@ function renderTablaPrestamosAgregar(lista) {
   cuerpo.textContent = "";
 
   if (!lista.length) {
-    mensajeVacio.textContent = "No hay préstamos registrados todavía.";
+    mensajeVacio.textContent = "No hay prestamos registrados todavia.";
     return;
   }
 
@@ -211,7 +252,7 @@ function renderTablaPrestamosAgregar(lista) {
         valor: prestamo.nombre || "Sin nombre",
         className: faltante > 0 ? "text-alert" : "text-ok",
       },
-      { valor: prestamo.telefono || "Sin teléfono" },
+      { valor: prestamo.telefono || "Sin telefono" },
       { valor: formatMoney(prestamo.monto) },
       { valor: formatMoney(prestamo.pagado) },
       { valor: formatMoney(prestamo.mora) },
@@ -236,6 +277,7 @@ function renderTablaPrestamosAgregar(lista) {
 function renderAgregarView() {
   rutaActual = "agregar";
   setActiveRoute("agregar");
+  clearPieResizeHandler();
 
   const vista = document.getElementById("vista");
   if (!vista) {
@@ -244,7 +286,7 @@ function renderAgregarView() {
 
   vista.innerHTML = `
     <section class="card">
-      <h1 class="card__titulo">Nuevo préstamo</h1>
+      <h1 class="card__titulo">Nuevo prestamo</h1>
       <form id="formPrestamo" class="formulario" novalidate>
         <div class="campo">
           <label for="nombre">Nombre</label>
@@ -252,7 +294,7 @@ function renderAgregarView() {
           <p class="mensaje-error" id="errorNombre" role="alert" aria-live="polite"></p>
         </div>
         <div class="campo">
-          <label for="telefono">Teléfono</label>
+          <label for="telefono">Telefono</label>
           <input id="telefono" name="telefono" type="tel" required autocomplete="tel" />
           <p class="mensaje-error" id="errorTelefono" role="alert" aria-live="polite"></p>
         </div>
@@ -263,14 +305,14 @@ function renderAgregarView() {
         </div>
         <div class="acciones">
           <button type="submit" class="btn btn--principal">
-            Agregar préstamo
+            Agregar prestamo
           </button>
         </div>
       </form>
     </section>
     <section class="panel">
       <div class="panel__encabezado">
-        <h2 class="panel__titulo">Préstamos registrados</h2>
+        <h2 class="panel__titulo">Prestamos registrados</h2>
         <button type="button" id="btnExportar" class="btn btn--secundario">
           Exportar JSON
         </button>
@@ -281,7 +323,7 @@ function renderAgregarView() {
             <tr>
               <th>ID</th>
               <th>Nombre</th>
-              <th>Teléfono</th>
+              <th>Telefono</th>
               <th>Monto</th>
               <th>Pagado</th>
               <th>Mora</th>
@@ -333,12 +375,12 @@ function handleSubmitAgregar(evento) {
   let esValido = true;
 
   if (!nombre) {
-    mostrarError(inputNombre, "Ingresa un nombre válido.");
+    mostrarError(inputNombre, "Ingresa un nombre valido.");
     esValido = false;
   }
 
   if (!telefono) {
-    mostrarError(inputTelefono, "Ingresa un teléfono válido.");
+    mostrarError(inputTelefono, "Ingresa un telefono valido.");
     esValido = false;
   }
 
@@ -367,7 +409,7 @@ function handleSubmitAgregar(evento) {
   renderTablaPrestamosAgregar(prestamos);
   formPrestamo.reset();
   inputNombre.focus();
-  showToast("Préstamo agregado correctamente.", "exito");
+  showToast("Prestamo agregado correctamente.", "exito");
 }
 
 function searchPrestamosByNombre(termino) {
@@ -388,6 +430,7 @@ function searchPrestamosByNombre(termino) {
 function renderBuscarView() {
   rutaActual = "buscar";
   setActiveRoute("buscar");
+  clearPieResizeHandler();
 
   const vista = document.getElementById("vista");
   if (!vista) {
@@ -396,7 +439,7 @@ function renderBuscarView() {
 
   vista.innerHTML = `
     <section class="search-card">
-      <h1 class="search-card__titulo">Buscar préstamos</h1>
+      <h1 class="search-card__titulo">Buscar prestamos</h1>
       <form id="formBuscar" class="search-bar" novalidate>
         <button type="button" id="btnIconoBuscar" class="search-bar__icon" aria-label="Buscar por nombre">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -456,7 +499,7 @@ function renderResultados(lista) {
   contenedor.textContent = "";
 
   if (!terminoBusqueda) {
-    estado.textContent = "Ingresa un nombre para iniciar la búsqueda.";
+    estado.textContent = "Ingresa un nombre para iniciar la busqueda.";
     renderDetalle(null);
     return;
   }
@@ -480,7 +523,7 @@ function renderResultados(lista) {
   thead.innerHTML = `
     <tr>
       <th>Nombre</th>
-      <th>Teléfono</th>
+      <th>Telefono</th>
       <th>Monto</th>
       <th>Mora</th>
       <th>Faltante</th>
@@ -498,7 +541,7 @@ function renderResultados(lista) {
 
     fila.innerHTML = `
       <td class="${claseNombre}">${prestamo.nombre || "Sin nombre"}</td>
-      <td>${prestamo.telefono || "Sin teléfono"}</td>
+      <td>${prestamo.telefono || "Sin telefono"}</td>
       <td>${formatMoney(prestamo.monto)}</td>
       <td>${formatMoney(prestamo.mora)}</td>
       <td>${formatMoney(faltante)}</td>
@@ -541,13 +584,13 @@ function renderDetalle(id) {
   contenedor.textContent = "";
 
   if (!id) {
-    contenedor.innerHTML = `<div class="empty-state">Selecciona un préstamo para ver los detalles.</div>`;
+    contenedor.innerHTML = `<div class="empty-state">Selecciona un prestamo para ver los detalles.</div>`;
     return;
   }
 
   const prestamo = prestamos.find((item) => item.id === id);
   if (!prestamo) {
-    contenedor.innerHTML = `<div class="empty-state">No se encontró el préstamo seleccionado.</div>`;
+    contenedor.innerHTML = `<div class="empty-state">No se encontro el prestamo seleccionado.</div>`;
     return;
   }
 
@@ -556,7 +599,7 @@ function renderDetalle(id) {
 
   contenedor.innerHTML = `
     <h2 class="detail-panel__titulo ${claseNombre}">${prestamo.nombre || "Sin nombre"}</h2>
-    <p class="detail-panel__subtitulo">ID préstamo: ${prestamo.id}</p>
+    <p class="detail-panel__subtitulo">ID prestamo: ${prestamo.id}</p>
     <div class="detail-panel__resumen">
       <div class="resumen-item">
         <span class="resumen-item__label">Monto total</span>
@@ -612,18 +655,18 @@ function renderDetalle(id) {
 function registrarPago(id, montoPago, inputPago) {
   const prestamo = prestamos.find((item) => item.id === id);
   if (!prestamo) {
-    showToast("No se encontró el préstamo seleccionado.", "error");
+    showToast("No se encontro el prestamo seleccionado.", "error");
     return;
   }
 
   if (Number.isNaN(montoPago) || montoPago <= 0) {
-    showToast("Ingresa un monto de pago válido.", "error");
+    showToast("Ingresa un monto de pago valido.", "error");
     return;
   }
 
   const faltanteActual = calcFaltante(prestamo);
   if (faltanteActual <= 0) {
-    showToast("Este préstamo ya está completado.", "info");
+    showToast("Este prestamo ya esta completado.", "info");
     return;
   }
 
@@ -631,7 +674,7 @@ function registrarPago(id, montoPago, inputPago) {
   if (pagoAplicado > faltanteActual) {
     pagoAplicado = Number(faltanteActual.toFixed(2));
     showToast(
-      "El pago excede el faltante, se ajustó automáticamente.",
+      "El pago excede el faltante, se ajusto automaticamente.",
       "info"
     );
   }
@@ -656,6 +699,210 @@ function registrarPago(id, montoPago, inputPago) {
 
   if (rutaActual === "agregar") {
     renderTablaPrestamosAgregar(prestamos);
+  }
+}
+
+function computeStats(lista) {
+  if (!lista.length) {
+    return {
+      totalFaltante: 0,
+      countVerde: 0,
+      countRojo: 0,
+      pctVerde: 50.0,
+      pctRojo: 50.0,
+      countFaltanteCero: 0,
+      countFaltanteMayor: 0,
+    };
+  }
+
+  let totalFaltante = 0;
+  let countVerde = 0;
+  let countRojo = 0;
+  let countFaltanteCero = 0;
+  let countFaltanteMayor = 0;
+
+  lista.forEach((prestamo) => {
+    const faltante = calcFaltante(prestamo);
+    totalFaltante += faltante;
+    if (faltante > 0) {
+      countFaltanteMayor += 1;
+    } else {
+      countFaltanteCero += 1;
+    }
+    if (Number(prestamo.mora) > 0) {
+      countRojo += 1;
+    } else {
+      countVerde += 1;
+    }
+  });
+
+  const totalRegistros = Math.max(countVerde + countRojo, 1);
+  const pctVerde = (countVerde / totalRegistros) * 100;
+  const pctRojo = (countRojo / totalRegistros) * 100;
+
+  return {
+    totalFaltante: Number(totalFaltante.toFixed(2)),
+    countVerde,
+    countRojo,
+    pctVerde,
+    pctRojo,
+    countFaltanteCero,
+    countFaltanteMayor,
+  };
+}
+
+function renderPieChart(canvas, pctVerde, pctRojo) {
+  if (!canvas) {
+    return;
+  }
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    return;
+  }
+
+  const dpr = window.devicePixelRatio || 1;
+
+  const render = () => {
+    const rect = canvas.getBoundingClientRect();
+    const width = rect.width || 1;
+    const height = rect.height || 1;
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+
+    if (typeof ctx.resetTransform === "function") {
+      ctx.resetTransform();
+    } else {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+    }
+    ctx.scale(dpr, dpr);
+
+    const estilos = getComputedStyle(document.documentElement);
+    const colorVerde = estilos.getPropertyValue("--ok").trim() || "#16a34a";
+    const colorRojo = estilos.getPropertyValue("--alert").trim() || "#dc2626";
+
+    const centerX = width / 2;
+    const centerY = height / 2;
+    const radius = Math.max(Math.min(width, height) / 2 - 6, 10);
+
+    ctx.clearRect(0, 0, width, height);
+
+    const verdeClamp = Math.max(Math.min(pctVerde, 100), 0);
+    const rojoClamp = Math.max(Math.min(pctRojo, 100), 0);
+    const total = verdeClamp + rojoClamp || 100;
+    const verdeAngle = (verdeClamp / total) * Math.PI * 2;
+    const rojoAngle = Math.PI * 2 - verdeAngle;
+
+    let startAngle = -Math.PI / 2;
+
+    ctx.beginPath();
+    ctx.moveTo(centerX, centerY);
+    ctx.arc(centerX, centerY, radius, startAngle, startAngle + verdeAngle);
+    ctx.closePath();
+    ctx.fillStyle = colorVerde;
+    ctx.fill();
+
+    startAngle += verdeAngle;
+
+    ctx.beginPath();
+    ctx.moveTo(centerX, centerY);
+    ctx.arc(centerX, centerY, radius, startAngle, startAngle + rojoAngle);
+    ctx.closePath();
+    ctx.fillStyle = colorRojo;
+    ctx.fill();
+
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = "rgba(15, 23, 42, 0.08)";
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+    ctx.stroke();
+  };
+
+  render();
+}
+
+function renderEstadisticaView() {
+  rutaActual = "estadistica";
+  setActiveRoute("estadistica");
+  clearPieResizeHandler();
+
+  const vista = document.getElementById("vista");
+  if (!vista) {
+    return;
+  }
+
+  const datos = getPrestamos().map((item, index) =>
+    normalizePrestamo(item, index)
+  );
+  prestamos = datos;
+  setPrestamos(prestamos);
+
+  const stats = computeStats(prestamos);
+  const hasData = prestamos.length > 0;
+
+  vista.innerHTML = `
+    <section class="stats-card">
+      <h1 class="stats-card__titulo">Estadistica</h1>
+      <div class="stats-grid">
+        <div>
+          <p class="stats-total">${formatMoney(stats.totalFaltante)}</p>
+          <p class="stats-sub">
+            Total faltante<br />
+            <span class="text-alert">Con mora: ${stats.countRojo}</span><br />
+            <span class="text-ok">Al dia: ${stats.countVerde}</span>
+          </p>
+          <div class="stats-mini-grid">
+            <div class="stats-mini-card">
+              <span class="stats-mini-card__label">Prestamos con faltante = 0</span>
+              <span class="stats-mini-card__value">${stats.countFaltanteCero}</span>
+            </div>
+            <div class="stats-mini-card">
+              <span class="stats-mini-card__label">Prestamos con faltante &gt; 0</span>
+              <span class="stats-mini-card__value">${stats.countFaltanteMayor}</span>
+            </div>
+          </div>
+        </div>
+        <div class="pie-wrap">
+          <canvas id="statsPie" class="pie-canvas" role="img" aria-label="Distribucion de mora"></canvas>
+          <p class="pie-legend">Verde: ${percent(stats.pctVerde)} &bull; Rojo: ${percent(stats.pctRojo)}</p>
+          ${hasData ? "" : '<p class="stats-sub">Sin datos</p>'}
+        </div>
+      </div>
+      <table class="legend-table">
+        <thead>
+          <tr>
+            <th>Color</th>
+            <th>Descripcion</th>
+            <th>Conteo</th>
+            <th>Porcentaje</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="legend-swatch legend-swatch--ok"></span> Verde</td>
+            <td>Al dia (sin mora)</td>
+            <td>${stats.countVerde}</td>
+            <td>${percent(stats.pctVerde)}</td>
+          </tr>
+          <tr>
+            <td><span class="legend-swatch legend-swatch--alert"></span> Rojo</td>
+            <td>Con mora</td>
+            <td>${stats.countRojo}</td>
+            <td>${percent(stats.pctRojo)}</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  `;
+
+  const canvas = document.getElementById("statsPie");
+  if (canvas) {
+    requestAnimationFrame(() => {
+      renderPieChart(canvas, stats.pctVerde, stats.pctRojo);
+    });
+    pieResizeHandler = () => {
+      renderPieChart(canvas, stats.pctVerde, stats.pctRojo);
+    };
+    window.addEventListener("resize", pieResizeHandler);
   }
 }
 
@@ -701,6 +948,8 @@ function navigate(route, opciones = {}) {
     renderAgregarView();
   } else if (destino === "buscar") {
     renderBuscarView();
+  } else if (destino === "estadistica") {
+    renderEstadisticaView();
   }
 }
 
@@ -723,6 +972,7 @@ function configurarNavegacion() {
 function inicializarDatos() {
   const datos = getPrestamos();
   prestamos = datos.map((item, index) => normalizePrestamo(item, index));
+  ensureDemoPrestamo();
   setPrestamos(prestamos);
 }
 
